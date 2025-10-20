@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guia Interativo de Hérnias em Pequenos Animais</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals with Clinical Accents -->
+    <!-- Application Structure Plan: A thematic, single-page guide designed for quick reference and study. The structure includes: 1) A header with jump-to navigation. 2) A "Conceitos Fundamentais" section with interactive cards to clarify clinical status (Redutível, Encarcerada, Estrangulada). 3) An "Explorador de Hérnias" with a clickable anatomical diagram, allowing users to select a hernia type and view its detailed information without scrolling. 4) A "Guia de Urgência" with a bar chart to visually compare the risk levels. This non-linear, interactive structure was chosen to facilitate faster learning and information retrieval compared to a static document, which is ideal for a student preparing for an exam. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Hernia locations. Goal: Organize/Inform. Viz: Interactive HTML/CSS diagram with clickable hotspots. Interaction: Click to reveal detailed content panel. Justification: More engaging and intuitive than a list. Method: Vanilla JS.
+        - Report Info: Clinical status definitions. Goal: Inform/Compare. Viz: Styled HTML cards. Interaction: Hover effects. Justification: Clearly separates and defines critical concepts. Method: HTML/Tailwind.
+        - Report Info: Urgency of different hernia states. Goal: Compare. Viz: Horizontal Bar Chart. Interaction: Tooltips with details. Justification: Provides an immediate visual understanding of risk levels, more impactful than text alone. Library: Chart.js/Canvas.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #FDFBF8;
+            color: #4A4A4A;
+        }
+        .nav-link {
+            transition: color 0.3s ease, border-bottom-color 0.3s ease;
+            border-bottom: 2px solid transparent;
+        }
+        .nav-link:hover {
+            color: #8D6E63;
+            border-bottom-color: #8D6E63;
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .btn-hernia {
+            transition: all 0.3s ease;
+        }
+        .btn-hernia.active {
+            background-color: #8D6E63;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+    <header class="bg-white/80 backdrop-blur-md shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-[#6D4C41]">Clínica Cirúrgica: Hérnias</h1>
+            <div class="hidden md:flex space-x-8">
+                <a href="#conceitos" class="nav-link text-gray-600 font-medium pb-1">Conceitos</a>
+                <a href="#explorador" class="nav-link text-gray-600 font-medium pb-1">Tipos de Hérnia</a>
+                <a href="#urgencia" class="nav-link text-gray-600 font-medium pb-1">Guia de Urgência</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-12">
+        <section id="conceitos" class="mb-20 scroll-mt-24">
+            <h2 class="text-3xl font-bold text-center text-[#6D4C41] mb-4">Conceitos Fundamentais</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Para o diagnóstico e tratamento corretos, é crucial entender a condição clínica do conteúdo herniário. A classificação determina a urgência do procedimento cirúrgico.
+            </p>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-green-200">
+                    <h3 class="text-2xl font-bold text-green-700 mb-3">Redutível</h3>
+                    <p class="text-gray-600">O conteúdo da hérnia pode ser reposicionado manualmente para dentro da cavidade. Geralmente não apresenta sinais clínicos agudos, mas requer monitoramento, pois pode evoluir.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-yellow-300">
+                    <h3 class="text-2xl font-bold text-yellow-700 mb-3">Encarcerada (Urgência)</h3>
+                    <p class="text-gray-600">O conteúdo está preso e não pode ser reduzido, causando obstrução (ex: intestinal) sem comprometer o fluxo sanguíneo inicialmente. É uma urgência cirúrgica.</p>
+                </div>
+                <div class="card bg-white p-6 rounded-xl shadow-md border border-red-300">
+                    <h3 class="text-2xl font-bold text-red-700 mb-3">Estrangulada (Emergência)</h3>
+                    <p class="text-gray-600">O suprimento sanguíneo do conteúdo está interrompido, levando à isquemia e necrose. Apresenta risco de sepse e choque, exigindo intervenção cirúrgica imediata.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="explorador" class="mb-20 scroll-mt-24">
+            <h2 class="text-3xl font-bold text-center text-[#6D4C41] mb-4">Explorador de Hérnias</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Selecione um tipo de hérnia nos botões abaixo para visualizar suas características, conteúdos mais comuns e os pontos-chave do tratamento.
+            </p>
+            <div class="flex flex-wrap justify-center gap-4 mb-8">
+                <button class="btn-hernia px-6 py-2 bg-white rounded-full shadow-sm border font-semibold text-gray-700 active" data-hernia="umbilical">Umbilical</button>
+                <button class="btn-hernia px-6 py-2 bg-white rounded-full shadow-sm border font-semibold text-gray-700" data-hernia="inguinal">Inguinal</button>
+                <button class="btn-hernia px-6 py-2 bg-white rounded-full shadow-sm border font-semibold text-gray-700" data-hernia="escrotal">Escrotal</button>
+                <button class="btn-hernia px-6 py-2 bg-white rounded-full shadow-sm border font-semibold text-gray-700" data-hernia="perineal">Perineal</button>
+            </div>
+
+            <div id="hernia-display" class="bg-white p-8 rounded-2xl shadow-lg border min-h-[350px]">
+                <div id="umbilical" class="hernia-info">
+                    <h3 class="text-2xl font-bold text-[#8D6E63] mb-4">Hérnia Umbilical</h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Características</h4>
+                            <p>A mais comum, geralmente congênita e hereditária. Frequente em animais jovens. Anéis pequenos (<1cm) podem fechar espontaneamente até os 6 meses.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Conteúdo Comum</h4>
+                            <p>Ligamento falciforme, omento (epíplon) e, em casos mais graves, alças do intestino delgado.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Tratamento e Pontos-Chave</h4>
+                            <p>Cirurgia recomendada para prevenir encarceramento, especialmente em anéis inelásticos. Frequentemente corrigida durante a castração. Prognóstico excelente.</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="inguinal" class="hernia-info hidden">
+                    <h3 class="text-2xl font-bold text-[#8D6E63] mb-4">Hérnia Inguinal</h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Características</h4>
+                            <p>Mais comum em fêmeas não castradas (influência do estrógeno). Aumento da pressão intra-abdominal (gestação, obesidade) é um fator de risco.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Conteúdo Comum</h4>
+                            <p>Intestinos, bexiga e útero. Risco de histerocele gravídica, uma emergência que pode levar à necrose uterina.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Tratamento e Pontos-Chave</h4>
+                            <p>Cirurgia sempre indicada. A castração é recomendada para remover o estímulo hormonal. Acesso pela linha média é preferível em casos bilaterais.</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="escrotal" class="hernia-info hidden">
+                    <h3 class="text-2xl font-bold text-[#8D6E63] mb-4">Hérnia Escrotal</h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Características</h4>
+                            <p>Exclusiva de machos, com provável origem genética. É uma hérnia inguinal indireta, com conteúdo passando para a bolsa escrotal.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Conteúdo Comum</h4>
+                            <p>Intestino delgado e omento. Apresenta alto risco de estrangulamento devido ao anel vaginal estreito.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Tratamento e Pontos-Chave</h4>
+                            <p>A orquiectomia (castração) é fortemente recomendada para simplificar o reparo e prevenir a transmissão do defeito genético.</p>
+                        </div>
+                    </div>
+                </div>
+                <div id="perineal" class="hernia-info hidden">
+                    <h3 class="text-2xl font-bold text-[#8D6E63] mb-4">Hérnia Perineal</h3>
+                    <div class="grid md:grid-cols-3 gap-6 text-sm">
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Características</h4>
+                            <p>Típica de cães machos, idosos e não castrados. Resulta do enfraquecimento do diafragma pélvico. Sinais incluem disquesia (dificuldade de defecar) e tenesmo.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Conteúdo Comum</h4>
+                            <p>Gordura retroperitoneal, bexiga (retroflexão), próstata e intestino (saculação retal). A retroflexão da bexiga é uma emergência.</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold mb-2 border-b pb-1">Tratamento e Pontos-Chave</h4>
+                            <p>A orquiectomia é essencial. A técnica cirúrgica mais comum é a transposição do músculo obturador interno. Pexias (cisto, colo) ajudam a prevenir recidivas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="urgencia" class="scroll-mt-24">
+            <h2 class="text-3xl font-bold text-center text-[#6D4C41] mb-4">Guia Visual de Urgência</h2>
+            <p class="text-center max-w-3xl mx-auto text-lg text-gray-600 mb-12">
+                Este gráfico compara o nível de risco e a urgência de intervenção para diferentes condições herniárias, ajudando na tomada de decisão clínica.
+            </p>
+            <div class="bg-white p-8 rounded-2xl shadow-lg border">
+                <div class="chart-container">
+                    <canvas id="urgencyChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-100 mt-20">
+        <div class="container mx-auto px-6 py-6 text-center text-gray-500">
+            <p>Guia de Estudo Interativo. Conteúdo compilado para fins educacionais.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const herniaButtons = document.querySelectorAll('.btn-hernia');
+            const herniaInfos = document.querySelectorAll('.hernia-info');
+
+            herniaButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const targetHernia = button.dataset.hernia;
+
+                    herniaButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    herniaInfos.forEach(info => {
+                        if (info.id === targetHernia) {
+                            info.classList.remove('hidden');
+                        } else {
+                            info.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const ctx = document.getElementById('urgencyChart').getContext('2d');
+            const urgencyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Redutível (Pequena)', 'Redutível (Grande)', 'Encarcerada', 'Estrangulada'],
+                    datasets: [{
+                        label: 'Nível de Risco',
+                        data: [10, 30, 75, 100],
+                        backgroundColor: [
+                            'rgba(74, 182, 116, 0.6)',
+                            'rgba(251, 191, 36, 0.6)',
+                            'rgba(249, 115, 22, 0.6)',
+                            'rgba(239, 68, 68, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(74, 182, 116, 1)',
+                            'rgba(251, 191, 36, 1)',
+                            'rgba(249, 115, 22, 1)',
+                            'rgba(239, 68, 68, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                             ticks: {
+                                callback: function(value) {
+                                    if (value === 10) return 'Baixo';
+                                    if (value === 75) return 'Urgente';
+                                    if (value === 100) return 'Emergência';
+                                    return null;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let value = context.raw;
+                                    let label = context.label;
+                                    let description = '';
+                                    if (label.includes('Estrangulada')) {
+                                        description = 'Ação imediata! Risco de necrose e sepse.';
+                                    } else if (label.includes('Encarcerada')) {
+                                        description = 'Ação rápida! Risco de estrangulamento.';
+                                    } else if (label.includes('Grande')) {
+                                        description = 'Monitorar. Cirurgia eletiva recomendada.';
+                                    } else {
+                                        description = 'Observar. Baixo risco imediato.';
+                                    }
+                                    return `${label}: ${description}`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+        });
+    </script>
+</body>
+</html>
